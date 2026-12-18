@@ -13,7 +13,7 @@ import Customers from './pages/Customers'
 
 function Protected({ roles, children }) {
   const { user, ready, can } = useAuth()
-  if (!ready) return <div className="splash">Loading…</div>
+  if (!ready) return <div className="grid h-full place-items-center text-muted">Loading…</div>
   if (!user) return <Navigate to="/login" replace />
   if (roles && !can(...roles)) return <Navigate to="/" replace />
   return children

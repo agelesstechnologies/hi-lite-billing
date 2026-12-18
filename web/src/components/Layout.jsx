@@ -18,46 +18,57 @@ export const Icon = ({ d, size = 18 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 )
 
+const navCls = ({ isActive }) =>
+  `flex items-center gap-3 rounded-[10px] px-3 py-2.5 font-semibold max-lg:p-3 ${
+    isActive
+      ? 'bg-orange/12 text-white shadow-[inset_3px_0_0_var(--color-orange)] [&_svg]:text-orange'
+      : 'text-slate-300 hover:bg-white/4 hover:text-white'
+  }`
+
 export default function Layout() {
   const { user, logout, can, zones, zone, setZone, zoneName } = useAuth()
   const [open, setOpen] = useState(false)
 
   return (
-    <div className={`shell ${open ? 'nav-open' : ''}`}>
-      <aside className="sidebar">
-        <div className="sidebar-logo"><Logo height={58} /></div>
-        <div className="zone-box">
+    <div className="flex min-h-full">
+      <aside
+        className={`sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-linear-to-b from-sidebar to-bg max-xl:w-[220px] max-lg:fixed max-lg:left-0 max-lg:z-40 max-lg:h-dvh max-lg:w-[min(280px,84vw)] max-lg:transition-transform max-lg:duration-[220ms] ${
+          open ? 'max-lg:shadow-[20px_0_60px_rgb(0_0_0/0.6)]' : 'max-lg:-translate-x-full'
+        }`}
+      >
+        <div className="px-5 pt-6 pb-[22px]"><Logo height={58} /></div>
+        <div className="px-3.5 pb-3.5">
           {user.role === 'cashier' ? (
-            <div className="zone-fixed"><span className="zone-dot" />{zoneName(user.zone_id) || user.zone?.name || 'No zone'}</div>
+            <div className="flex items-center gap-2 rounded-lg border border-orange/45 bg-orange/8 px-3 py-[9px] font-extrabold text-amber-200"><span className="size-2 rounded-full bg-orange shadow-[0_0_8px_var(--color-orange)]" />{zoneName(user.zone_id) || user.zone?.name || 'No zone'}</div>
           ) : (
-            <select className="field sm zone-select" aria-label="Zone" value={zone} onChange={(e) => setZone(e.target.value)}>
+            <select className="field field-sm border-orange/45 bg-orange/8 font-bold" aria-label="Zone" value={zone} onChange={(e) => setZone(e.target.value)}>
               <option value="">All zones</option>
               {zones.map((z) => <option key={z.id} value={z.id}>{z.name}{z.is_active ? '' : ' (off)'}</option>)}
             </select>
           )}
         </div>
-        <nav>
+        <nav className="flex flex-1 flex-col gap-0.5 px-3 max-lg:overflow-y-auto">
           {NAV.filter((n) => !n.roles || can(...n.roles)).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={() => setOpen(false)}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={() => setOpen(false)} className={navCls}>
               <Icon d={n.icon} /> {n.label}
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-user">
-          <div className="avatar">{user.name.slice(0, 1)}</div>
-          <div>
-            <div className="who">{user.name}</div>
-            <div className="role">{user.role}</div>
+        <div className="m-3 flex items-center gap-2.5 rounded-xl border border-line bg-white/3 p-3">
+          <div className="grid size-[34px] place-items-center rounded-full bg-linear-135 from-orange to-orange-2 font-extrabold text-[#111]">{user.name.slice(0, 1)}</div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[0.9rem] font-bold">{user.name}</div>
+            <div className="text-xs text-muted capitalize">{user.role}</div>
           </div>
           <button className="icon-btn" title="Sign out" onClick={logout}>
             <Icon d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
           </button>
         </div>
       </aside>
-      <div className="scrim" onClick={() => setOpen(false)} />
-      <div className="main">
-        <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label="Menu">
+      <div className={open ? 'fixed inset-0 z-30 hidden bg-black/50 max-lg:block' : 'hidden'} onClick={() => setOpen(false)} />
+      <div className="min-w-0 flex-1 bg-[radial-gradient(900px_500px_at_100%_-10%,rgb(26_163_255/0.08),transparent_60%),radial-gradient(700px_400px_at_0%_110%,rgb(245_158_11/0.06),transparent_60%)]">
+        <header className="sticky top-0 z-20 hidden h-14 items-center gap-2.5 border-b border-line bg-sidebar px-3.5 max-lg:flex">
+          <button className="icon-btn size-[42px]" onClick={() => setOpen(true)} aria-label="Menu">
             <Icon d="M3 6h18M3 12h18M3 18h18" />
           </button>
           <Logo height={34} />
